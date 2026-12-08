@@ -89,7 +89,7 @@ Upgraded Jackson to 2.21.9.
 
 * https://jira.issues.couchbase.com/browse/JVMCBC-1835[JVMCBC-1835]:
 Fixed an issue where the binary operations `append`, `prepend`, `increment`, and `decrement` were missing from the operations metric and never ended their tracing spans.
-Also, failed management operations and `CouchbaseHttpClient` requests are no longer recorded as successes in metrics and traces.
+Also, failed management operations are no longer recorded as successes in metrics and traces.
 
 * https://jira.issues.couchbase.com/browse/JVMCBC-1797[JVMCBC-1797]:
 Fixed an issue where a prepared statement query (`adhoc=false`) never ended its top-level “query” span.
