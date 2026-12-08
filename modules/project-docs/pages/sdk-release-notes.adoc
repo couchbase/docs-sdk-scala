@@ -62,6 +62,63 @@ grep ' <reactive-streams.version>' $src/pom.xml
 
 
 
+[[v3.13.2]]
+=== Version 3.13.2 (08 December 2026)
+
+https://docs.couchbase.com/sdk-api/couchbase-scala-client-3.13.2/com/couchbase/client/scala/index.html[API Reference] |
+https://docs.couchbase.com/sdk-api/couchbase-core-io-3.13.2/[Core API Reference]
+
+The supported and tested dependencies for this release are:
+
+* io.projectreactor:**reactor-core:3.6.9**
+* org.reactivestreams:**reactive-streams:1.0.4**
+
+==== Improvements
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1823[JVMCBC-1823]:
+Added an experimental `concurrency` scan option that sets the maximum number of partitions a KV range scan or sampling scan scans at the same time.
+The default is 1, which keeps the previous behavior.
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1832[JVMCBC-1832]:
+Upgraded Netty to 4.2.22.
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1833[JVMCBC-1833]:
+Upgraded Jackson to 2.21.9.
+
+==== Bug Fixes
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1835[JVMCBC-1835]:
+Fixed an issue where the binary operations `append`, `prepend`, `increment`, and `decrement` were missing from the operations metric and never ended their tracing spans.
+Also, failed management operations are no longer recorded as successes in metrics and traces.
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1797[JVMCBC-1797]:
+Fixed an issue where a prepared statement query (`adhoc=false`) never ended its top-level “query” span.
+Previously, only the child spans (“prepare” and “execute”) were ended.
+Tracers that wait for the parent span to end, such as OpenTelemetry exporters and the threshold logging tracer, now report non-adhoc queries correctly.
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1819[JVMCBC-1819]:
+Fixed an issue where the default `LoggingMeter` reported inflated operation counts and phantom latencies after JVM pauses, such as garbage collection.
+The SDK also no longer runs background pause-detector threads, and no longer depends on LatencyUtils.
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1820[JVMCBC-1820]:
+Fixed an issue where the SDK could leave a connection to the server open and unused if the connection was established just after the connect timeout expired.
+
+* https://jira.issues.couchbase.com/browse/JVMCBC-1821[JVMCBC-1821]:
+Fixed an issue where a connect attempt that timed out could also cause Reactor to log an ERROR, "Operator called default onErrorDropped", with a `ConnectTimeoutException`.
+The SDK already reports the failed attempt with an `EndpointConnectionFailedEvent`, and now logs this duplicate failure at DEBUG level.
+
+* https://jira.issues.couchbase.com/browse/SCBC-533[SCBC-533]:
+When using Scala 3, `cluster.disconnect()` now cleanly shuts down, including waiting for the thread pool to exit.
+(Scala 2 has had this fix since version 3.9.2.)
+
+* https://jira.issues.couchbase.com/browse/SCBC-534[SCBC-534]:
+Fixed an issue where `UserManager.upsertUser()`, `upsertGroup()`, and `changePassword()` sent empty requests, which the server rejected.
+`UserManager` failures now surface as the underlying `CouchbaseException`, as with the other managers, and reading a user that has no display name no longer fails.
+
+* https://jira.issues.couchbase.com/browse/SCBC-537[SCBC-537]:
+The `toString()` output of `PasswordAuthenticator`, `ClusterOptions`, and other classes that hold passwords, keys, or tokens now redacts the secret, so logging one of these objects no longer reveals it.
+
+
 [[v3.13.1]]
 === Version 3.13.1 (10 November 2026)
 
