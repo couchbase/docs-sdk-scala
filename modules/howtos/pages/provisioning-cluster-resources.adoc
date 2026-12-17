@@ -288,7 +288,7 @@ This is not a service provided directly through the SDK, as it is easily achieve
 * `cbbackupmgr`.
 * Invoke xref:server:rest-api:backup-rest-api.adoc[Backup/Restore API service] -- 
 which can be done through `CouchbaseHttpClient`, using `HttpTarget.backup()`.
-* xref:operator::concept-backup.adoc[Autonomous operator Backup/restore].
+* xref:operator::concept-backup.adoc[Couchbase Kubernetes Operator Backup/restore].
 * xref:cloud:clusters:manage-backup.adoc[Capella Backup/restore].
 
 The majority use case is to call a baackup from the commandline --
