@@ -51,13 +51,12 @@ dependencies {
     implementation 'org.json4s:json4s-jackson_2.12:3.6.4'
     implementation 'org.typelevel:jawn-ast_2.12:0.14.0'
 
-    implementation 'io.opentelemetry:opentelemetry-sdk:1.1.0'
-    implementation 'io.opentelemetry:opentelemetry-exporter-zipkin:1.1.0'
-    implementation 'io.opentelemetry:opentelemetry-exporter-otlp:1.1.0'
+    implementation 'io.opentelemetry:opentelemetry-sdk:1.57.0'
+    implementation 'io.opentelemetry:opentelemetry-exporter-zipkin:1.57.0'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp:1.57.0'
     implementation 'io.grpc:grpc-netty:1.35.0'
-    runtimeOnly group: 'io.opentelemetry', name: 'opentelemetry-api-metrics', version: '1.1.0-alpha'
-    implementation group: 'io.opentelemetry', name: 'opentelemetry-sdk-metrics', version: '1.1.0-alpha'
-    implementation 'io.opentelemetry:opentelemetry-exporter-prometheus:1.1.0-alpha'
+    implementation group: 'io.opentelemetry', name: 'opentelemetry-sdk-metrics', version: '1.57.0'
+    implementation 'io.opentelemetry:opentelemetry-exporter-prometheus:1.57.0-alpha'
     implementation 'io.prometheus:simpleclient_httpserver:0.9.0'
 }
 

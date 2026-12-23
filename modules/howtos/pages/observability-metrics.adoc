@@ -108,9 +108,9 @@ The following table shows the currently available properties:
 The SDK supports plugging in any `OpenTelemetry` metrics consumer instead of using the default `AggregatingMeter`.
 To do this, first you need to add an additional dependency to your application:
 
-[source,sbt]
+[source,sbt,subs="+attributes"]
 ----
-libraryDependencies += "com.couchbase.client" % "metrics-opentelemetry" % "0.1.4"
+libraryDependencies += "com.couchbase.client" % "metrics-opentelemetry" % "{sdk_current_version}"
 ----
 
 Now you can initialise the SDK with OpenTelemetry:
@@ -126,9 +126,9 @@ include::devguide:example$scala/Metrics.scala[tag=metrics-otel,indent=0]
 
 In addition to OpenTelemetry, we also provide a module so you can hook up the SDK metrics to Micrometer.
 
-[source,xml]
+[source,xml,subs="+attributes"]
 ----
-libraryDependencies += "com.couchbase.client" % "metrics-micrometer" % "0.1.0"
+libraryDependencies += "com.couchbase.client" % "metrics-micrometer" % "{sdk_current_version}"
 ----
 
 In addition to the facade you also need to include your micrometer implementation of choice.
