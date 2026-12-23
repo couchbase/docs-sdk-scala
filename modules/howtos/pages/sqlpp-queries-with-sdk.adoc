@@ -86,6 +86,21 @@ And the `AtPlus` level is represented with `QueryScanConsistency.ConsistentWith`
 include::devguide:example$scala/Queries.scala[tag=at-plus,indent=0]
 ----
 
+== Timeout
+
+Use the `timeout` option to set how long the SDK waits for a query.
+If you don't set it, the SDK uses the xref:ref:client-settings.adoc#timeout-options-reference[Query Timeout] client setting, which is 75 seconds by default.
+
+[source,scala]
+----
+include::devguide:example$scala/Queries.scala[tag=timeout,indent=0]
+----
+
+When the time runs out, the SDK returns a `Failure` that contains a `TimeoutException`.
+If the query is marked as readonly with `QueryOptions().readonly(true)`, this is an `UnambiguousTimeoutException`, and no data was changed.
+For any other query it can be an `AmbiguousTimeoutException`, which means the statement might have changed data.
+Check the data before you run the statement again.
+
 == Returning Results as Case Classes
 The Scala SDK supports returning {sqlpp} results directly as Scala case classes.
 
