@@ -126,7 +126,7 @@ include::devguide:example$scala/Metrics.scala[tag=metrics-otel,indent=0]
 
 In addition to OpenTelemetry, we also provide a module so you can hook up the SDK metrics to Micrometer.
 
-[source,xml,subs="+attributes"]
+[source,sbt,subs="+attributes"]
 ----
 libraryDependencies += "com.couchbase.client" % "metrics-micrometer" % "{sdk_current_version}"
 ----
