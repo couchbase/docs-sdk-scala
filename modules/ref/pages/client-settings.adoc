@@ -551,7 +551,7 @@ The transcoder configured here is just the default; it can be overridden on a pe
 Name: *Request Tracer*::
 Builder Method: `requestTracer(RequestTracer)`
 +
-Default:  `ThresholdRequestTracer`
+Default:  `ThresholdLoggingTracer`
 +
 System Property: N/A
 +
