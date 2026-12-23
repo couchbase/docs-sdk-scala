@@ -17,7 +17,7 @@
 import java.io.InputStream
 import java.security.KeyStore
 
-import com.couchbase.client.core.env.CertificateAuthenticator
+import com.couchbase.client.core.env.{CertificateAuthenticator, JwtAuthenticator}
 import com.couchbase.client.scala.{Cluster, ClusterOptions}
 import com.couchbase.client.scala.env.{ClusterEnvironment, SecurityConfig}
 import com.couchbase.client.scala.json.JsonObject
@@ -78,6 +78,27 @@ class Auth extends AnyFunSuite {
         env => Cluster.connect(hostname, ClusterOptions(auth).environment(env))
       )
     // #end::auth[]
+  }
+
+  private def getToken(): String = "your-jwt"
+
+  test("jwt") {
+    // #tag::jwt-connect[]
+    // Replace getToken() with code that gets a token from your identity provider.
+    val token = getToken()
+
+    val cluster = Cluster
+      .connect("couchbases://your-ip", ClusterOptions(JwtAuthenticator.create(token)))
+      .get
+    // #end::jwt-connect[]
+
+    // #tag::jwt-refresh[]
+    val newToken = getToken()
+    cluster.authenticator(JwtAuthenticator.create(newToken)) match {
+      case Success(_)   => // The SDK now uses the new token
+      case Failure(err) => println(s"Failed to set the new token: $err")
+    }
+    // #end::jwt-refresh[]
   }
 
   test("basic") {
