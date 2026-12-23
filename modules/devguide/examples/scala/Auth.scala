@@ -40,8 +40,6 @@ class Auth extends AnyFunSuite {
   }
 
   test("auth") {
-    val hostname = "ec2-18-130-37-57.eu-west-2.compute.amazonaws.com"
-
     // #tag::auth[]
     // Open the keystore using standard JVM classes
     val keystorePassword = new String("storepass").toCharArray
@@ -75,7 +73,7 @@ class Auth extends AnyFunSuite {
       )
       .build
       .flatMap(
-        env => Cluster.connect(hostname, ClusterOptions(auth).environment(env))
+        env => Cluster.connect("127.0.0.1", ClusterOptions(auth).environment(env))
       )
     // #end::auth[]
   }
