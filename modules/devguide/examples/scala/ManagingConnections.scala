@@ -179,6 +179,28 @@ class ManagingConnections {
     // end::secure[]
   }
 
+  def dnsSrv(): Unit = {
+    // #tag::dnssrv[]
+    val cluster = Cluster.connect("couchbases://example.com", "username", "password")
+    // #end::dnssrv[]
+  }
+
+  def dnsSrvOff(): Unit = {
+    // #tag::dnssrv-off[]
+    val env = ClusterEnvironment.builder
+      .ioConfig(IoConfig().enableDnsSrv(false))
+      .build
+      .get
+
+    val cluster = Cluster.connect(
+      "couchbases://example.com",
+      ClusterOptions
+        .create("username", "password")
+        .environment(env)
+    )
+    // #end::dnssrv-off[]
+  }
+
   def blockingToAsync(): Unit = {
     // #tag::blocking-to-async[]
     Cluster.connect("127.0.0.1", "username", "password") match {
