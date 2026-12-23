@@ -166,6 +166,19 @@ class ManagingConnections {
     // #end::seed-nodes[]
   }
 
+  def hostnameVerificationOff(): Unit = {
+    // tag::hostname-verification-off[]
+    val env = ClusterEnvironment.builder
+      .securityConfig(
+        SecurityConfig()
+          .enableTls(true)
+          .enableHostnameVerification(false)
+      )
+      .build
+      .get
+    // end::hostname-verification-off[]
+  }
+
   def secure(): Unit = {
     // tag::secure[]
     val env = ClusterEnvironment.builder

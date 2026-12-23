@@ -288,6 +288,32 @@ ClusterEnvironment env = ClusterEnvironment.builder()
 ----
 
 
+[#hostname-validation]
+=== Hostname Validation
+
+When you connect with TLS, the SDK checks that the address it connects to matches an address in the server's certificate.
+If the address does not match, the SDK refuses to connect.
+
+During development, use `127.0.0.1` in the connection string instead of `localhost` when you connect to a local single-node cluster.
+
+If you must turn off this check, set xref:ref:client-settings.adoc#security.enableHostnameVerification[`enableHostnameVerification`] to `false` in the `SecurityConfig`:
+
+[source,scala]
+----
+include::devguide:example$scala/ManagingConnections.scala[tag=hostname-verification-off,indent=0]
+----
+
+Then use this custom `ClusterEnvironment` when you open the connection to the cluster.
+See <<cluster-environment>> for an example of creating a `Cluster` with a custom environment.
+
+[WARNING]
+====
+With hostname validation off, the SDK accepts a trusted certificate that was issued for a different host, so it does not detect some attacks.
+Turn it off only if you understand the risk.
+It's almost always better to fix the cause, such as the address in the connection string or the names in the certificate.
+====
+
+
 == Alternate Addresses and Custom Ports
 
 If your Couchbase Server cluster is running in a containerized, port mapped, or otherwise NAT'd environment like Docker or Kubernetes, a client running outside that environment may need additional information in order to connect the cluster.
