@@ -58,16 +58,17 @@ By default, the log level for logback is set to DEBUG, but with the addition of 
 
 Consult the https://www.slf4j.org/docs.html[SLF4J documentation^] for advanced configuration.
 
-=== Configuring Log4j
+=== Configuring Log4j 2
 
-Log4j can also be used behind the SLF4J logging facade.
+Log4j 2 can also be used behind the SLF4J logging facade.
+Add the SLF4J binding for Log4j 2, which pulls in Log4j 2 automatically:
 
 [source,xml]
 ----
 <dependency>
-    <groupId>org.slf4j</groupId>
-    <artifactId>slf4j-log4j12</artifactId>
-    <version>1.7.30</version>
+    <groupId>org.apache.logging.log4j</groupId>
+    <artifactId>log4j-slf4j-impl</artifactId>
+    <version>2.25.3</version>
 </dependency>
 ----
 
@@ -75,44 +76,35 @@ Or for SBT:
 
 [source]
 ----
-libraryDependencies += "org.slf4j" % "slf4j-log4j12" % "1.7.30"
+libraryDependencies += "org.apache.logging.log4j" % "log4j-slf4j-impl" % "2.25.3"
 ----
 
-If no configuration is applied, the following message appears:
-
-[source]
-----
-log4j:WARN No appenders could be found for logger (reactor.util.Loggers$LoggerFactory).
-log4j:WARN Please initialize the log4j system properly.
-log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
-----
+NOTE: The `log4j-slf4j-impl` binding is for SLF4J 1.7, the version that the Scala SDK depends on.
+If your project uses SLF4J 2, use the `log4j-slf4j2-impl` binding instead.
 
 Note that the `Reactor` library which the Scala SDK depends upon also uses the same strategy with SLF4J, so logging for both can be configured with the same strategies out of the box.
 
-This `log4j.xml` sets it to INFO level:
+Log4j 2 needs a configuration file to tell it which messages to log, and where to write them.
+This `log4j2.xml`, in the resources folder, writes messages to the console and sets the level to INFO:
 
 [source,xml]
 ----
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
-<log4j:configuration xmlns:log4j='http://jakarta.apache.org/log4j/'>
-
-    <appender name="console" class="org.apache.log4j.ConsoleAppender">
-        <layout class="org.apache.log4j.PatternLayout">
-            <param name="ConversionPattern"
-                   value="%d{yyyy-MM-dd'T'HH:mm:ss.SSSZZZZ} %-5p %c{1}:%L - %m%n" />
-        </layout>
-    </appender>
-
-    <root>
-        <level value="INFO" />
-        <appender-ref ref="console" />
-    </root>
-
-</log4j:configuration>
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{ISO8601_OFFSET_DATE_TIME_HHCMM} %-5p [%c:%L] %m%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>
 ----
 
-Consult the https://logging.apache.org/log4j/2.x/javadoc.html[Log4J documentation^] for more information and advanced configuration options.
+Consult the https://logging.apache.org/log4j/2.x/manual/configuration.html[Log4j 2 configuration documentation^] for more information and advanced configuration options.
 
 === Configuring the JDK Logger
 
