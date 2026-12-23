@@ -6,7 +6,7 @@
 // API refs
 :bucket-api-reference: pass:q[BucketManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#buckets:com.couchbase.client.scala.manager.bucket.BucketManager[`Cluster.buckets`]]
 :user-api-reference: pass:q[UserManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#users:com.couchbase.client.scala.manager.user.UserManager[`Cluster.users`]]
-:query-api-reference: pass:q[QueryIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#queryIndexes:com.couchbase.client.scala.manager.query.QueryIndexManager[`Cluster.queryIndexes`]]
+:query-api-reference: pass:q[CollectionQueryIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Collection.html#queryIndexes:com.couchbase.client.scala.manager.query.CollectionQueryIndexManager[`Collection.queryIndexes`]]
 :analytics-api-reference: pass:q[AnalyticsIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#analyticsIndexes:com.couchbase.client.scala.manager.analytics.AnalyticsIndexManager[`Cluster.analyticsIndexes`]]
 :search-api-reference: pass:q[SearchIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#searchIndexes:com.couchbase.client.scala.manager.search.SearchIndexManager[`Cluster.searchIndexes`]]
 :collection-api-reference: pass:q[CollectionManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Bucket.html#collections:com.couchbase.client.scala.manager.collection.CollectionManager[`Bucket.collections`]]
@@ -157,18 +157,20 @@ include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=index-mana
 
 === QueryIndexManager
 
-The `QueryIndexManager` interface contains the means for managing indexes used for queries. +
-It can be accessed via `Cluster.queryIndexes`.
+The `CollectionQueryIndexManager` interface contains the means for managing the query indexes on a collection. +
+It can be accessed via `Collection.queryIndexes`.
 
 [source,scala]
 ----
 include::devguide:example$scala/QueryIndexManagerExample.scala[tag=creating-index-mgr,indent=0]
 ----
 
+The manager works on the indexes of one collection.
+To manage the indexes on another collection, use `queryIndexes` on that collection.
+
 include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=query-index-manager-intro]
 
-The example below shows how to create a simple primary index, restricted to a named scope and collection, by calling the `createPrimaryIndex()` method.
-Note that you cannot provide a named scope or collection separately, both must be set for the `QueryIndexManager` to create an index on the relevant keyspace path. 
+The example below shows how to create a simple primary index on the collection, by calling the `createPrimaryIndex()` method.
 
 .Creating a primary index
 
@@ -193,7 +195,6 @@ include::devguide:example$scala/QueryIndexManagerExample.scala[tag=secondary,ind
 ----
 
 The `createIndex()` method requires an index name to be provided, along with the fields to create the index on.
-Like the _primary_ index, you can restrict a _secondary_ index to a named scope and collection.
 
 Indexes can easily take a long time to build if they contain a lot of documents.
 In these situations, it is more ideal to build indexes in the background.
