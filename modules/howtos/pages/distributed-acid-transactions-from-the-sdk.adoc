@@ -374,6 +374,16 @@ If needed, transactions can be globally configured at the point of creating the 
 include::devguide:example$scala/TransactionsExample.scala[tag=config,indent=0]
 ----
 
+You can also configure a single transaction, by passing `TransactionOptions` to `run`.
+These options override the global configuration for that transaction:
+
+[source,scala]
+----
+include::devguide:example$scala/TransactionsExample.scala[tag=config-per-transaction,indent=0]
+----
+
+You can also set the timeout, metadata collection, and parent span for a single transaction.
+
 include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=config]
 
 == Additional Resources
