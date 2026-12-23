@@ -81,10 +81,12 @@ libraryDependencies += "org.apache.logging.log4j" % "log4j-slf4j-impl" % "2.25.3
 
 NOTE: The `log4j-slf4j-impl` binding is for SLF4J 1.7, the version that the Scala SDK depends on.
 If your project uses SLF4J 2, use the `log4j-slf4j2-impl` binding instead.
+With Maven, also add version 2 of `org.slf4j:slf4j-api` as a direct dependency.
 
 Note that the `Reactor` library which the Scala SDK depends upon also uses the same strategy with SLF4J, so logging for both can be configured with the same strategies out of the box.
 
-Log4j 2 needs a configuration file to tell it which messages to log, and where to write them.
+Without a configuration file, Log4j 2 logs only errors, to the console.
+Use a configuration file to choose which messages to log, and where to write them.
 This `log4j2.xml`, in the resources folder, writes messages to the console and sets the level to INFO:
 
 [source,xml]
