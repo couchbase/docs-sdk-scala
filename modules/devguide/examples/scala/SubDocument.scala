@@ -33,13 +33,13 @@ object SubDocument {
 // #tag::cluster[]
 val cluster = Cluster.connect("localhost", "username", "password").get
 val bucket = cluster.bucket("travel-sample")
-val collection = bucket.defaultCollection
+val collection = bucket.scope("inventory").collection("hotel")
 // #end::cluster[]
 
 def getFunc() {
 // #tag::get[]
-val result: Try[LookupInResult] = collection.lookupIn("customer123", Array(
-  get("addresses.delivery.country")
+val result: Try[LookupInResult] = collection.lookupIn("hotel_1368", Array(
+  get("country")
 ))
 
 result match {
@@ -58,8 +58,8 @@ result match {
 
 def getFlatMap() {
 // #tag::get-flatmap[]
-val result: Try[String] = collection.lookupIn("customer123", Array(
-  get("addresses.delivery.country")
+val result: Try[String] = collection.lookupIn("hotel_1368", Array(
+  get("country")
 )).flatMap(result => result.contentAs[String](0))
 
 result match {
@@ -72,8 +72,8 @@ result match {
 def getForComp() {
 // #tag::get-forcomp[]
 val result: Try[String] = for {
-  result <- collection.lookupIn("customer123",
-    Array(get("addresses.delivery.country")))
+  result <- collection.lookupIn("hotel_1368",
+    Array(get("country")))
   str    <- result.contentAs[String](0)
 } yield str
 
@@ -86,8 +86,8 @@ result match {
 
 def existsFunc() {
 // #tag::exists[]
-val result: Try[Boolean] = collection.lookupIn("customer123",
-  Array(exists("addresses.delivery.does_not_exist")))
+val result: Try[Boolean] = collection.lookupIn("hotel_1368",
+  Array(exists("geo.does_not_exist")))
   .flatMap(result => result.contentAs[Boolean](0))
 
 result match {
@@ -100,9 +100,9 @@ result match {
 def combine() {
 // #tag::combine[]
 val result: Try[(String, Boolean)] = for {
-  result   <- collection.lookupIn("customer123", Array(
-    get("addresses.delivery.country"),
-    exists("addresses.delivery.does_not_exist")))
+  result   <- collection.lookupIn("hotel_1368", Array(
+    get("country"),
+    exists("geo.does_not_exist")))
   country  <- result.contentAs[String](0)
   exists   <- result.contentAs[Boolean](1)
 } yield (country, exists)
@@ -118,8 +118,8 @@ result match {
 
 def future() {
 // #tag::get-future[]
-val future: Future[LookupInResult] = collection.async.lookupIn("customer123", Array(
-  get("addresses.delivery.country")
+val future: Future[LookupInResult] = collection.async.lookupIn("hotel_1368", Array(
+  get("country")
 ))
 
 // Just for example, block on the result - this is not best practice
@@ -134,8 +134,8 @@ result.contentAs[String](0) match {
 
 def reactive() {
 // #tag::get-reactive[]
-val mono = collection.reactive.lookupIn("customer123", Array(
-  get("addresses.delivery.country")
+val mono = collection.reactive.lookupIn("hotel_1368", Array(
+  get("country")
 ))
 
 // Just for example, block on the result - this is not best practice
@@ -153,8 +153,8 @@ str match {
 
 def upsertFunc() {
 // #tag::upsert[]
-val result: Try[MutateInResult] = collection.mutateIn("customer123", Array(
-  upsert("email", "dougr96@hotmail.com")
+val result: Try[MutateInResult] = collection.mutateIn("hotel_1368", Array(
+  upsert("email", "hotel1368@example.com")
 ))
 
 result match {
@@ -166,8 +166,8 @@ result match {
 
 def insertFunc() {
 // #tag::insert[]
-val result: Try[MutateInResult] = collection.mutateIn("customer123", Array(
-  insert("email", "dougr96@hotmail.com")
+val result: Try[MutateInResult] = collection.mutateIn("hotel_1368", Array(
+  insert("email", "hotel1368@example.com")
 ))
 
 result match {
@@ -181,9 +181,9 @@ result match {
 
 def multiFunc() {
 // #tag::multi[]
-val result = collection.mutateIn("customer123", Array(
-  remove("addresses.billing"),
-  replace("email", "dougr96@hotmail.com")
+val result = collection.mutateIn("hotel_1368", Array(
+  remove("fax"),
+  replace("email", "hotel1368@example.com")
 ))
 
 // Note: for brevity, checking the result will be skipped in subsequent examples, but obviously is necessary in a production application.
@@ -193,21 +193,21 @@ val result = collection.mutateIn("customer123", Array(
 
 def arrayAppendFunc() {
 // #tag::array-append[]
-val result = collection.mutateIn("customer123", Array(
-  arrayAppend("purchases.complete", Seq(777))
+val result = collection.mutateIn("hotel_1368", Array(
+  arrayAppend("public_likes", Seq("Mike Rutherford"))
 ))
 
-// purchases.complete is now [339, 976, 442, 666, 777]
+// public_likes is now ["Georgette Rutherford V", ..., "Laila Ernser", "Mike Rutherford"]
 // #end::array-append[]
 }
 
 def arrayPrependFunc() {
 // #tag::array-prepend[]
-val result = collection.mutateIn("customer123", Array(
-  arrayPrepend("purchases.abandoned", Seq(18))
+val result = collection.mutateIn("hotel_1368", Array(
+  arrayPrepend("public_likes", Seq("John Smith"))
 ))
 
-// purchases.abandoned is now [18, 157, 49, 999]
+// public_likes is now ["John Smith", "Georgette Rutherford V", ...]
 // #end::array-prepend[]
 }
 
@@ -234,15 +234,15 @@ val result = collection.mutateIn("some_doc", Array(
 
 def arrayUnique() {
 // #tag::array-unique[]
-val result1 = collection.mutateIn("customer123", Array(
-  arrayAddUnique("purchases.complete", 95)
+val result1 = collection.mutateIn("hotel_1368", Array(
+  arrayAddUnique("public_likes", "Terry Smith")
 ))
 
 // Just for demo, a production app should check the result properly
 assert(result1.isSuccess)
 
-val result2 = collection.mutateIn("customer123", Array(
-  arrayAddUnique("purchases.complete", 95)
+val result2 = collection.mutateIn("hotel_1368", Array(
+  arrayAddUnique("public_likes", "Terry Smith")
 ))
 
 result2 match {
@@ -264,7 +264,7 @@ val result = collection.mutateIn("some_doc", Array(
 
 def counterInc() {
 // #tag::counter-inc[]
-val result = collection.mutateIn("customer123", Array(
+val result = collection.mutateIn("hotel_1368", Array(
   increment("logins", 1)
 ))
 
@@ -292,7 +292,7 @@ val result = collection.mutateIn("player432", Array(
 
 def createPath() {
 // #tag::create-path[]
-val result = collection.mutateIn("customer123", Array(
+val result = collection.mutateIn("hotel_1368", Array(
   upsert("level_0.level_1.foo.bar.phone", JsonObject(
     "num" -> "311-555-0101",
     "ext" -> 16)).createPath
@@ -303,13 +303,13 @@ val result = collection.mutateIn("customer123", Array(
 def concurrent() {
 // #tag::concurrent[]
 // Thread 1
-collection.mutateIn("customer123", Array(
-  arrayAppend("purchases.complete", Seq(99))
+collection.mutateIn("hotel_1368", Array(
+  arrayAppend("public_likes", Seq("Ann Smith"))
 ))
 
 // Thread 2
-collection.mutateIn("customer123", Array(
-  arrayAppend("purchases.abandoned", Seq(101))
+collection.mutateIn("hotel_1368", Array(
+  arrayAppend("reviews", Seq(JsonObject("author" -> "Nedra Cronin", "content" -> "Very nice hotel")))
 ))
 // #end::concurrent[]
 
