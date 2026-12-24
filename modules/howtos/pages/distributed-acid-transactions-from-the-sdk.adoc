@@ -357,7 +357,7 @@ Note that this is on a best-effort basis and detection of every such case cannot
 
 [source,scala]
 ----
-include::howtos:example$TransactionsExample.scala[tag=concurrency,indent=0]
+include::devguide:example$scala/TransactionsExample.scala[tag=concurrency,indent=0]
 ----
 
 The event contains the key of the document involved, to aid the application with debugging.
