@@ -370,4 +370,30 @@ val result = collection.get("player432")
     }
     // end::lookup-in-all-replicas[]
   }
+
+  def xattrWrite(): Unit = {
+    // #tag::xattr-write[]
+    val result: Try[MutateInResult] = collection.mutateIn("hotel_1368", Array(
+      upsert("audit.reviewed_by", "jsmith").xattr.createPath
+    ))
+
+    result match {
+      case Success(_)   => println("XATTR written")
+      case Failure(err) => println(s"Error: ${err}")
+    }
+    // #end::xattr-write[]
+  }
+
+  def xattrRead(): Unit = {
+    // #tag::xattr-read[]
+    val result: Try[String] = collection.lookupIn("hotel_1368", Array(
+      get("audit.reviewed_by").xattr
+    )).flatMap(result => result.contentAs[String](0))
+
+    result match {
+      case Success(reviewer) => println(s"Reviewed by: ${reviewer}") // "jsmith"
+      case Failure(err)      => println(s"Error: ${err}")
+    }
+    // #end::xattr-read[]
+  }
 }
