@@ -26,6 +26,13 @@ include::devguide:example$scala/FTS.scala[tag=imports,indent=0]
 ----
 
 Search queries are executed at Cluster level (not bucket or collection).
+The examples search an index called `travel-sample-index-hotel-description`.
+
+:search-index: travel-sample-index-hotel-description
+:search-index-description:
+
+include::{version-common}@sdk:shared:partial$search-index-prerequisites.adoc[]
+
 Here is a simple MatchQuery that looks for the text “swanky” using a defined index:
 
 [source.scala]
@@ -64,7 +71,8 @@ include::devguide:example$scala/FTS.scala[tag=results,indent=0]
 
 == Consistency
 
-Like the Couchbase Query Service, the Search Service provides optional _Read-Your-Own-Writes (RYOW)_ consistency, ensuring results contain information from updated indexes:
+Like the Couchbase Query Service, the Search Service provides optional _Read-Your-Own-Writes (RYOW)_ consistency, ensuring results contain information from updated indexes.
+In this example, `collection` is the `hotel` collection in the `inventory` scope of the `travel-sample` bucket:
 
 [source.scala]
 ----
