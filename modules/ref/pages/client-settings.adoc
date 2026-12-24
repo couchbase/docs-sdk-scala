@@ -102,6 +102,19 @@ When TLS is enabled, the client will by default use an optimized native TLS prov
 If for some reason you need to disable the native provider and use the JDK's portable provider instead, set this to `false`.
 If `enableTls` is  `false` then `enableNativeTls` has no effect.
 
+[[security.enableHostnameVerification]]
+Name: *Hostname Verification*::
+Builder Method: `SecurityConfig.enableHostnameVerification(Boolean)`
++
+Default:  `true`
++
+System Property: `com.couchbase.env.security.enableHostnameVerification`
++
+When TLS is enabled, the client checks that the address it connects to matches an address in the server's certificate.
+Set this to `false` to turn off the check.
+Do this only if you understand the risk.
+See xref:howtos:managing-connections.adoc#hostname-validation[Hostname Validation] for the risk and an example.
+
 // TODO need SCBC-189
 //Name: *TLS Certificate Location*::
 //Builder Method: `SecurityConfig.trustCertificate(Path)`
@@ -161,7 +174,7 @@ Builder Method: `IoConfig.mutationTokensEnabled(Boolean)`
 +
 Default:  `true`
 +
-System Property: `com.couchbase.env.io.mutationTokensEnabled`
+System Property: `com.couchbase.env.io.enableMutationTokens`
 +
 Mutation tokens allow enhanced durability requirements as well as advanced querying capabilities.
 Set this to `false` if you do not require these features and wish to avoid the very small associated overhead.
@@ -224,12 +237,14 @@ Default:  `1`
 +
 System Property: `com.couchbase.env.io.numKvConnections`
 +
-The number of actual endpoints (sockets) to open per node in the cluster against the Key/Value service.
-By default, for every node in the cluster one socket is opened where all traffic is pushed through.
+The number of connections (sockets) to open to the Key/Value service on each node, for each bucket that you open.
+By default, the SDK opens 1 socket per node for each open bucket, and sends all of that bucket's Key/Value traffic through it.
 That way the SDK implicitly benefits from network batching characteristics when the workload increases.
 If you suspect based on profiling and benchmarking that the socket is saturated you can think about slightly increasing it to have more "parallel pipelines".
 This might be especially helpful if you need to push large documents through it.
 The recommendation is keeping it at 1 unless there is other evidence.
+The SDK also opens 1 socket per node to fetch the cluster map, whatever the value of this setting.
+For example, with the default value and 2 open buckets, the SDK opens 3 sockets to each node.
 +
 NOTE: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write] operations with Couchbase Server 6.5 and above require up to 16 kvEndpoints per node, for most efficient operation, unless the environment dictates something a little lower.
 
@@ -269,7 +284,8 @@ Circuit breakers are a tool for preventing cascading failures.
 When a circuit is closed, requests are sent to the server as normal.
 If too many requests fail within a certain time window, the breaker opens the circuit, preventing requests from going through.
 
-When a circuit is open, any requests to the service immediately fail without the client even talking to the server.
+When a circuit is open, the client does not send requests to the server.
+The default retry strategy retries them until the circuit closes or they time out.
 After a "sleep delay" elapses, the next request is allowed to go through the to the server. This trial request is called a "canary."
 
 Each service has an associated circuit breaker which may be configured independently of the others.
@@ -293,6 +309,19 @@ com.couchbase.env.io.kvCircuitBreaker.rollingWindow=2m
 ----
 
 For the other services, replace `kv` with `query`, `view`, `search`, `analytics`, or `manager`.
+
+With these settings, the Key/Value circuit breakers work as follows:
+
+* Each connection to a node has its own circuit breaker, which counts the operations that complete in a 2-minute window (`rollingWindow`).
+The first operation to complete after a window ends starts a new window, with the counts back at zero.
+* Each time an operation times out, the SDK checks the counts.
+If at least 45 operations (`volumeThreshold`) have completed in the window, and at least 25% of them (`errorThresholdPercentage`) timed out, the circuit opens.
+Other errors, such as a missing document, do not count as failures.
+* While the circuit is open, the SDK sends no operations over that connection.
+Connections to other nodes are not affected.
+* After 1 second (`sleepWindow`), the SDK sends the next operation as the canary.
+If the canary times out, the circuit stays open for another second.
+Otherwise, the circuit closes and the counts go back to zero.
 
 The properties of a circuit breaker are described below.
 
@@ -551,7 +580,7 @@ The transcoder configured here is just the default; it can be overridden on a pe
 Name: *Request Tracer*::
 Builder Method: `requestTracer(RequestTracer)`
 +
-Default:  `ThresholdRequestTracer`
+Default:  `ThresholdLoggingTracer`
 +
 System Property: N/A
 +

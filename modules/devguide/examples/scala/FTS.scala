@@ -80,7 +80,7 @@ class FTS {
   def consistency(): Unit = {
     // #tag::consistency[]
     collection.insert("newHotel",
-      JsonObject("name" -> "Hotel California", "desc" -> "Such a lonely place")) match {
+      JsonObject("name" -> "Hotel California", "description" -> "Such a lonely place")) match {
 
       case Success(upsertResult) =>
         upsertResult.mutationToken.foreach(mutationToken => {

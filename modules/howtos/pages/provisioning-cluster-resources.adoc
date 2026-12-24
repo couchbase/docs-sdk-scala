@@ -6,10 +6,11 @@
 // API refs
 :bucket-api-reference: pass:q[BucketManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#buckets:com.couchbase.client.scala.manager.bucket.BucketManager[`Cluster.buckets`]]
 :user-api-reference: pass:q[UserManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#users:com.couchbase.client.scala.manager.user.UserManager[`Cluster.users`]]
-:query-api-reference: pass:q[QueryIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#queryIndexes:com.couchbase.client.scala.manager.query.QueryIndexManager[`Cluster.queryIndexes`]]
+:query-api-reference: pass:q[CollectionQueryIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Collection.html#queryIndexes:com.couchbase.client.scala.manager.query.CollectionQueryIndexManager[`Collection.queryIndexes`]]
 :analytics-api-reference: pass:q[AnalyticsIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#analyticsIndexes:com.couchbase.client.scala.manager.analytics.AnalyticsIndexManager[`Cluster.analyticsIndexes`]]
 :search-api-reference: pass:q[SearchIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#searchIndexes:com.couchbase.client.scala.manager.search.SearchIndexManager[`Cluster.searchIndexes`]]
 :collection-api-reference: pass:q[CollectionManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Bucket.html#collections:com.couchbase.client.scala.manager.collection.CollectionManager[`Bucket.collections`]]
+:eventing-api-reference: pass:q[EventingFunctionManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#eventingFunctions:com.couchbase.client.scala.manager.eventing.EventingFunctionManager[`Cluster.eventingFunctions`]]
 :view-api-reference: pass:q[ ViewIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Bucket.html#viewIndexes:com.couchbase.client.scala.manager.view.ViewIndexManager[`Bucket.viewIndexes`]]
 
 // one-view-update-warning common partial
@@ -37,6 +38,7 @@ Management operations in the SDK may be performed through several interfaces dep
 * {analytics-api-reference}
 * {search-api-reference}
 * {collection-api-reference}
+* {eventing-api-reference}
 * {view-api-reference}
 
 NOTE: When using a Couchbase version earlier than 6.5, you must create a valid Bucket connection using `Cluster.bucket(name)` before you can use cluster-level managers.
@@ -74,6 +76,14 @@ The following example creates a "hello" bucket:
 [source,scala]
 ----
 include::devguide:example$scala/ClusterResources.scala[tag=bucket,indent=0]
+----
+
+The server creates the bucket in the background.
+Before you use the new bucket, wait until it is ready:
+
+[source,scala]
+----
+include::devguide:example$scala/ClusterResources.scala[tag=wait-for-bucket,indent=0]
 ----
 
 We can now get this bucket and update it to enable Flush:
@@ -157,18 +167,20 @@ include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=index-mana
 
 === QueryIndexManager
 
-The `QueryIndexManager` interface contains the means for managing indexes used for queries. +
-It can be accessed via `Cluster.queryIndexes`.
+The `CollectionQueryIndexManager` interface contains the means for managing the query indexes on a collection. +
+It can be accessed via `Collection.queryIndexes`.
 
 [source,scala]
 ----
 include::devguide:example$scala/QueryIndexManagerExample.scala[tag=creating-index-mgr,indent=0]
 ----
 
+The manager works on the indexes of one collection.
+To manage the indexes on another collection, use `queryIndexes` on that collection.
+
 include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=query-index-manager-intro]
 
-The example below shows how to create a simple primary index, restricted to a named scope and collection, by calling the `createPrimaryIndex()` method.
-Note that you cannot provide a named scope or collection separately, both must be set for the `QueryIndexManager` to create an index on the relevant keyspace path. 
+The example below shows how to create a simple primary index on the collection, by calling the `createPrimaryIndex()` method.
 
 .Creating a primary index
 
@@ -193,7 +205,6 @@ include::devguide:example$scala/QueryIndexManagerExample.scala[tag=secondary,ind
 ----
 
 The `createIndex()` method requires an index name to be provided, along with the fields to create the index on.
-Like the _primary_ index, you can restrict a _secondary_ index to a named scope and collection.
 
 Indexes can easily take a long time to build if they contain a lot of documents.
 In these situations, it is more ideal to build indexes in the background.
@@ -219,20 +230,15 @@ include::devguide:example$scala/QueryIndexManagerExample.scala[tag=drop-primary-
 // * Search - note & link to FTS page & API?
 
 
-
 == Eventing Management
 
-// some SDKs (PHP, Ruby, Kotlin, C++) because they don't currently have any eventing management. 
+You can use the SDK to create, deploy, pause, resume, undeploy, and drop xref:server:eventing:eventing-overview.adoc[Eventing Functions], and to check their status.
+The manager to use depends on the xref:server:eventing:eventing-Terminologies.adoc#function-scope[Function Scope]:
 
+* https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Cluster.html#eventingFunctions:com.couchbase.client.scala.manager.eventing.EventingFunctionManager[`Cluster.eventingFunctions`] manages functions with the Function Scope `+*.*+`.
+* https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/Scope.html#eventingFunctions:com.couchbase.client.scala.manager.eventing.ScopeEventingFunctionManager[`Scope.eventingFunctions`] manages functions that belong to that scope.
 
-////
-https://issues.couchbase.com/browse/CBD-4930
-
-While investigating PYCBC-1277 and MB-51480 we saw the new function_scope field that was introduced with 7.1 and had to workaround it temporarily. The "function_scope" acts as a "grouping tag" or "namespace" and is now required due to recent changed for RBAC. Without this specified, the "*" default will be assumed and only the Admin can perform Eventing Management operations.
-////
-
-
-
+The xref:project-docs:compatibility.adoc#interface-stability[stability level] is Uncommitted for both APIs.
 
 == View Management
 

@@ -100,17 +100,15 @@ include::{version-common}@sdk:shared:partial$documents.adoc[tag=counters1]
 
 
 
-[source,java]
+[source,scala]
 ----
-//  java example:
-String counterDocId = "counter-doc";
-// Increment by 1, creating doc if needed
-collection.binary().increment(counterDocId);
+val counterDocId = "counter-doc"
+// Increment by 1, or create the document with the value 1 if it doesn't exist
+collection.binary.increment(counterDocId, delta = 1, options = IncrementOptions().initial(1))
 // Decrement by 1
-collection.binary().decrement(counterDocId);
+collection.binary.decrement(counterDocId, delta = 1)
 // Decrement by 5
-collection.binary().decrement(counterDocId,
-DecrementOptions.decrementOptions().delta(5));
+collection.binary.decrement(counterDocId, delta = 5)
 ----
 
 include::{version-common}@sdk:shared:partial$documents.adoc[tag=counters2]

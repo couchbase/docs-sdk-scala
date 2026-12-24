@@ -76,6 +76,15 @@ object TransactionsExample {
     // end::config[]
   }
 
+  def configPerTransaction(): Unit = {
+    // tag::config-per-transaction[]
+    cluster.transactions.run((ctx: TransactionAttemptContext) => {
+      // Your transaction logic
+      Success()
+    }, TransactionOptions().durabilityLevel(DurabilityLevel.PERSIST_TO_MAJORITY)).get
+    // end::config-per-transaction[]
+  }
+
   def createSimple(): Unit = {
     val doc1Content = JsonObject.create
     val doc2Content = JsonObject.create
@@ -517,10 +526,10 @@ object TransactionsExample {
   def queryInsert(): Unit = {
     // tag::queryInsert[]
     cluster.transactions.run((ctx: TransactionAttemptContext) => {
-      ctx.query("INSERT INTO `default` VALUES ('doc', {'hello':'world'})").get // <1>
+      ctx.query("INSERT INTO `travel-sample`.inventory.airport VALUES ('doc', {'hello':'world'})").get // <1>
 
       // Performing a 'Read Your Own Write'
-      val st = "SELECT `default`.* FROM `default` WHERE META().id = 'doc'" // <2>
+      val st = "SELECT airport.* FROM `travel-sample`.inventory.airport WHERE META().id = 'doc'" // <2>
 
       val qr = ctx.query(st).get
       assert(qr.metaData.metrics.get.resultCount == 1)
@@ -570,10 +579,10 @@ object TransactionsExample {
   def queryRyow(): Unit = {
     // tag::queryRyow[]
     cluster.transactions.run((ctx: TransactionAttemptContext) => {
-      ctx.insert(collection, "doc", JsonObject.create.put("hello", "world")).get // <1>
+      ctx.insert(collection, "doc-greeting", JsonObject.create.put("hello", "world")).get // <1>
 
       // Performing a 'Read Your Own Write'
-      val st = "SELECT `default`.* FROM `default` WHERE META().id = 'doc'" // <2>
+      val st = "SELECT airport.* FROM `travel-sample`.inventory.airport WHERE META().id = 'doc-greeting'" // <2>
 
       val qr = ctx.query(st).get
       assert(qr.metaData.metrics.get.resultCount == 1)
@@ -586,7 +595,7 @@ object TransactionsExample {
   def queryOptions(): Unit = {
     // tag::queryOptions[]
     cluster.transactions.run((ctx: TransactionAttemptContext) => {
-      ctx.query("INSERT INTO `default` VALUES ('doc', {'hello':'world'})",
+      ctx.query("INSERT INTO `travel-sample`.inventory.airport VALUES ('doc', {'hello':'world'})",
         TransactionQueryOptions().profile(QueryProfile.Timings)).get
       Success()
     }).get
