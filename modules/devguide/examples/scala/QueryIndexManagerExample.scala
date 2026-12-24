@@ -1,6 +1,5 @@
 import com.couchbase.client.core.error._
 import com.couchbase.client.scala.Cluster
-import com.couchbase.client.scala.manager.query.QueryIndexManager
 
 import scala.util.{Failure, Success, Try}
 import scala.concurrent.duration.Duration
@@ -8,18 +7,16 @@ import scala.concurrent.duration.Duration
 object QueryIndexManagerExample {
   // tag::creating-index-mgr[]
   val cluster = Cluster.connect("localhost", "Administrator", "password").get
-  val queryIndexMgr = cluster.queryIndexes
+  val collection = cluster.bucket("travel-sample").scope("tenant_agent_01").collection("users")
+  val queryIndexMgr = collection.queryIndexes
   // end::creating-index-mgr[]
 
   def createPrimaryIndex(): Unit = {
     println("[primary]")
     // tag::primary[]
     val result: Try[Unit] = queryIndexMgr.createPrimaryIndex(
-      "travel-sample",
       // Set this if you wish to use a custom name
       // indexName = Option("custom_name"),
-      scopeName = Option("tenant_agent_01"),
-      collectionName = Option("users"),
       ignoreIfExists = true
     )
     result match {
@@ -33,11 +30,8 @@ object QueryIndexManagerExample {
     println("[secondary]")
     // tag::secondary[]
     val result: Try[Unit] = queryIndexMgr.createIndex(
-      "travel-sample",
       "tenant_agent_01_users_email",
-      Array("preferred_email"),
-      scopeName = Option("tenant_agent_01"),
-      collectionName = Option("users")
+      Array("preferred_email")
     )
     result match {
       case Success(_) =>
@@ -52,11 +46,8 @@ object QueryIndexManagerExample {
     // tag::defer-indexes[]
     // Create a deferred index
     var result: Try[Unit] = queryIndexMgr.createIndex(
-      "travel-sample",
       "tenant_agent_01_users_phone",
       Array("preferred_phone"),
-      scopeName = Option("tenant_agent_01"),
-      collectionName = Option("users"),
       deferred = Option(true)
     )
     result match {
@@ -66,11 +57,7 @@ object QueryIndexManagerExample {
     }
 
     // Build any deferred indexes within `travel-sample`.tenant_agent_01.users
-    result = queryIndexMgr.buildDeferredIndexes(
-      "travel-sample",
-      scopeName = Option("tenant_agent_01"),
-      collectionName = Option("users")
-    )
+    result = queryIndexMgr.buildDeferredIndexes()
     result match {
       case Success(_)   =>
       case Failure(err) => throw err
@@ -78,11 +65,8 @@ object QueryIndexManagerExample {
 
     // Wait for indexes to come online
     result = queryIndexMgr.watchIndexes(
-      "travel-sample",
       Array("tenant_agent_01_users_phone"),
-      Duration("30 seconds"),
-      scopeName = Option("tenant_agent_01"),
-      collectionName = Option("users")
+      Duration("30 seconds")
     )
     result match {
       case Success(_) =>
@@ -96,23 +80,14 @@ object QueryIndexManagerExample {
     println("[drop-primary-or-secondary-index]")
     // tag::drop-primary-or-secondary-index[]
     // Drop a primary index
-    var result: Try[Unit] = queryIndexMgr.dropPrimaryIndex(
-      "travel-sample",
-      scopeName = Option("tenant_agent_01"),
-      collectionName = Option("users")
-    )
+    var result: Try[Unit] = queryIndexMgr.dropPrimaryIndex()
     result match {
       case Success(_)   =>
       case Failure(err) => throw err
     }
 
     // Drop a secondary index
-   result = queryIndexMgr.dropIndex(
-      "travel-sample",
-      "tenant_agent_01_users_email",
-      scopeName = Option("tenant_agent_01"),
-      collectionName = Option("users")
-    )
+   result = queryIndexMgr.dropIndex("tenant_agent_01_users_email")
     result match {
       case Success(_)   =>
       case Failure(err) => throw err

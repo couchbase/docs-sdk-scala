@@ -10,7 +10,21 @@ Several data structures are supported by the SDK, including map, list, queue, an
 
 include::{version-common}@sdk:shared:partial$data-model.adoc[tag=intro]
 
-include::{version-common}@sdk:shared:partial$data-model.adoc[tag=structures]
+== Data Structures
+
+Data structures in Couchbase are similar in concept to the mutable collections in Scala:
+
+* *Map*: `CouchbaseMap` is like a Scala `mutable.Map`, and is a key-value structure, where a value is accessed by using a key string.
+* *List*: `CouchbaseBuffer` is like a Scala `mutable.Buffer`, and is a sequential data structure.
+Values can be placed in the beginning or end of a list, and can be accessed using numeric indexes.
+* *Queue*: `CouchbaseQueue` is a thin wrapper over xref:concept-docs:subdocument-operations.adoc[sub-document operations] on a JSON array.
+`enqueue` adds elements to the end of the array, and `dequeue` removes and returns the element at the end.
+It accepts duplicate elements.
+* *Set*: `CouchbaseSet` is like a Scala `mutable.Set`, and holds unique values.
+
+These classes are available in the SDK for xref:project-docs:migrating-to-scala-3.adoc[Scala 2].
+
+include::{version-common}@sdk:shared:partial$data-model.adoc[tag=structures-2]
 
 
 
