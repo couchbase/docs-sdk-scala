@@ -107,6 +107,31 @@ The default `JsonSerializer` and `JsonDeserializer` provided handle objects of t
 There are concrete examples of using these on the xref:json.adoc[JSON Libraries] page.  
 Note that the Scala SDK only has an optional dependency on Circe, Json4s, et al, so those libraries not be pulled into your application.
 
+[#choosing-which-fields-to-store]
+=== Choosing Which Fields to Store
+
+To store some fields of an object and leave out the rest, write a `JsonSerializer` that adds only the fields to store.
+
+This serializer stores `username` and `email`, and leaves out `sessionId`:
+
+[source,scala]
+----
+include::devguide:example$scala/Transcoding.scala[tag=stored-fields-class,indent=0]
+----
+
+Write the object as usual:
+
+[source,scala]
+----
+include::devguide:example$scala/Transcoding.scala[tag=stored-fields,indent=0]
+----
+
+If the companion object already has a `Codec` for the class, replace the `Codec` with this serializer.
+To read the document as an `Account`, also write a `JsonDeserializer`, as shown in <<creating-a-custom-serializer>>.
+
+When you replace a document, the new JSON becomes the whole document, so any field that you leave out is removed.
+To read or change some fields of a stored document, use xref:howtos:subdocument-operations.adoc[Sub-Document operations].
+
 == RawJsonTranscoder
 The RawJsonTranscoder provides the ability for the application to explicitly specify that the data they are storing or retrieving is JSON.
 This transcoder does not accept a serializer, and always performs straight pass through of the data to the server.
@@ -221,6 +246,7 @@ include::devguide:example$scala/Transcoding.scala[tag=binary,indent=0]
 == Custom Transcoders and Serializers
 More advanced transcoding needs can be accomplished if the application implements their own transcoders and serializers.
 
+[#creating-a-custom-serializer]
 === Creating a Custom Serializer
 Say we have a Scala case class, `MyUser`, that we want to easily convert to & from JSON to store in Couchbase.
 The Scala SDK already provides support for this (see xref:howtos:json.adoc[JSON Libraries]), but perhaps for some reason we want to use the JSON library https://github.com/lihaoyi/upickle[uPickle] for this instead.
