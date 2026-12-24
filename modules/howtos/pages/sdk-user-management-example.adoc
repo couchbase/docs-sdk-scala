@@ -1,5 +1,5 @@
 = User Management
-:description: pass:q[The Java SDK lets you create _users_, assign them _roles_ and associated _privileges_, and remove them from the system.]
+:description: pass:q[The Scala SDK lets you create _users_, assign them _roles_ and associated _privileges_, and remove them from the system.]
 :page-aliases: ROOT:sdk-user-management-example.adoc
 
 [abstract]
@@ -8,31 +8,33 @@
 == User-Management APIs
 
 Users who have been assigned the *Admin* role for the cluster are able to create, edit, and remove users.
-The Java SDK provides APIs to support these activities.
-A high-level summary of the APIs can be found in xref:concept-docs:sdk-user-management-overview.adoc[User-Management],
-and details of all options in the https://docs.couchbase.com/sdk-api/couchbase-java-client/com/couchbase/client/java/manager/user/UserManager.html[UserManager API docs].
+The Scala SDK provides APIs to support these activities, through `cluster.users`.
+For details of all the options, see the https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/manager/user/UserManager.html[UserManager API docs].
+
+NOTE: User management is available in the Scala 2.12 and 2.13 builds of the SDK.
+For the differences between the builds, see xref:project-docs:migrating-to-scala-3.adoc[Differences between Scala 2 and 3 SDK versions].
 
 == Using the UserManager API
 
 The most common uses of the `UserManager` API are creating and listing users:
 
 .Creating Users
-[source,java]
+[source,scala]
 ----
-include::devguide:example$scala/UserManagementExample.java[tag=usermanagement_1,indent=0]
+include::devguide:example$scala/UserManagementExample.scala[tag=create-user,indent=0]
 ----
 
 .Listing Users
-[source,java]
+[source,scala]
 ----
-include::devguide:example$scala/UserManagementExample.java[tag=usermanagement_2,indent=0]
+include::devguide:example$scala/UserManagementExample.scala[tag=list-users,indent=0]
 ----
 
 Using a user created in the SDK to access data:
 
-[source,java]
+[source,scala]
 ----
-include::devguide:example$scala/UserManagementExample.java[tag=usermanagement_3,indent=0]
+include::devguide:example$scala/UserManagementExample.scala[tag=use-new-user,indent=0]
 ----
 
 
