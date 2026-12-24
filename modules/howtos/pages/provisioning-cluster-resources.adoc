@@ -76,6 +76,14 @@ The following example creates a "hello" bucket:
 include::devguide:example$scala/ClusterResources.scala[tag=bucket,indent=0]
 ----
 
+The server creates the bucket in the background.
+Before you use the new bucket, wait until it is ready:
+
+[source,scala]
+----
+include::devguide:example$scala/ClusterResources.scala[tag=wait-for-bucket,indent=0]
+----
+
 We can now get this bucket and update it to enable Flush:
 
 [source,scala]

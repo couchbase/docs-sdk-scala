@@ -25,6 +25,7 @@ import com.couchbase.client.scala.manager.user.UserManager
 import com.couchbase.client.scala.manager.view.{DesignDocument, View, ViewIndexManager}
 import com.couchbase.client.scala.view.DesignDocumentNamespace
 
+import scala.concurrent.duration._
 import scala.util.{Failure, Success, Try}
 
 object ClusterResources {
@@ -61,6 +62,17 @@ object ClusterResources {
       case Failure(err) => print(s"Failed with error $err")
     }
     // #end::bucket[]
+  }
+
+  def bucketManagerWait(): Unit = {
+    // #tag::wait-for-bucket[]
+    val bucket = cluster.bucket("hello")
+
+    bucket.waitUntilReady(10.seconds) match {
+      case Success(_) =>
+      case Failure(err) => print(s"Failed with error $err")
+    }
+    // #end::wait-for-bucket[]
   }
 
   def bucketManagerFlushEnable(): Unit = {
