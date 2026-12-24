@@ -18,6 +18,7 @@
  import com.couchbase.client.core.msg.kv.CodecFlags.CommonFlags
  import com.couchbase.client.scala.Cluster
  import com.couchbase.client.scala.codec._
+ import com.couchbase.client.scala.json.JsonObject
  import com.couchbase.client.scala.kv.{GetOptions, UpsertOptions}
  import org.msgpack.core.MessagePack
  import org.scalatest.funsuite.AnyFunSuite
@@ -51,6 +52,20 @@
    }
  }
  // #end::ujson[]
+
+ // #tag::stored-fields-class[]
+ case class Account(username: String, email: String, sessionId: String)
+
+ object Account {
+   implicit object AccountSerializer extends JsonSerializer[Account] {
+     override def serialize(content: Account): Try[Array[Byte]] = Try {
+       JsonObject("username" -> content.username, "email" -> content.email)
+         .toString
+         .getBytes(StandardCharsets.UTF_8)
+     }
+   }
+ }
+ // #end::stored-fields-class[]
 
  // #tag::overloaded1[]
  case class MyUser2(name: String, age: Int)
@@ -128,6 +143,18 @@
 
    val cluster = Cluster.connect("localhost", "Administrator", "password").get
    val collection = cluster.bucket("default").defaultCollection
+
+   test("stored fields") {
+       // #tag::stored-fields[]
+       val account = Account("jsmith", "jsmith@example.com", "a1b2c3")
+
+       // The compiler finds AccountSerializer for this
+       collection.upsert("account-jsmith", account) match {
+         case Success(_) => // Stored document: {"username":"jsmith","email":"jsmith@example.com"}
+         case Failure(err) => fail(s"Failed to upsert doc: $err")
+       }
+       // #end::stored-fields[]
+     }
 
    test("ujson") {
        // #tag::ujson-used[]

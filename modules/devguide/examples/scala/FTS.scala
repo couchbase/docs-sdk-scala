@@ -19,7 +19,7 @@ import com.couchbase.client.scala._
 import com.couchbase.client.scala.json.JsonObject
 import com.couchbase.client.scala.kv.MutationState
 import com.couchbase.client.scala.search.{SearchOptions, SearchScanConsistency}
-import com.couchbase.client.scala.search.queries.{MatchQuery, SearchQuery}
+import com.couchbase.client.scala.search.queries.{MatchOperator, MatchQuery, SearchQuery}
 import com.couchbase.client.scala.search.result.{SearchResult, SearchRow}
 import com.couchbase.client.scala.search.vector.{SearchRequest, VectorQuery, VectorSearch}
 
@@ -75,6 +75,32 @@ class FTS {
       case Failure(err) => println(s"Failure: ${err}")
     }
     // #end::results[]
+  }
+
+  def matchOperator(): Unit = {
+    // #tag::match-operator[]
+    val result: Try[SearchResult] = cluster.searchQuery("travel-sample-index-hotel-description",
+      MatchQuery("swanky hotel").matchOperator(MatchOperator.And),
+      SearchOptions().limit(10))
+    // #end::match-operator[]
+  }
+
+  def locations(): Unit = {
+    // #tag::locations[]
+    val result: Try[SearchResult] = cluster.searchQuery("travel-sample-index-hotel-description",
+      MatchQuery("swanky"),
+      SearchOptions().includeLocations(true))
+
+    result match {
+      case Success(res) =>
+        for {
+          row <- res.rows
+          locations <- row.locations
+          location <- locations.getAll
+        } println(s"${row.id}: ${location.term} in ${location.field}, start ${location.start}, end ${location.end}")
+      case Failure(err) => println(s"Failure: ${err}")
+    }
+    // #end::locations[]
   }
 
   def consistency(): Unit = {

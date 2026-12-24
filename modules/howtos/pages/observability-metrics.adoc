@@ -147,3 +147,14 @@ Once you've created the a Micrometer `MeterRegistry`, you need to wrap it and pa
 ----
 
 At this point the metrics are hooked up to Micrometer and will be reported as `cb.requests` (as a `Counter`) and `cb.responses` (as a `DistributionSummary`).
+
+To publish a histogram of operation durations, add a `MeterFilter` to the registry before you pass it to the environment.
+The SDK records the durations in nanoseconds, so set the bucket boundaries in nanoseconds:
+
+[source,scala]
+----
+include::devguide:example$scala/Metrics.scala[tag=metrics-micrometer-histogram,indent=0]
+----
+
+Choose boundaries that match the latencies you expect.
+See https://docs.micrometer.io/micrometer/reference/concepts/histogram-quantiles.html[Histograms and Percentiles^] in the Micrometer documentation for the other options.

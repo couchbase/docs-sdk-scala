@@ -32,12 +32,13 @@ object Queries {
 // #tag::cluster[]
     val cluster = Cluster.connect("localhost", "Administrator", "password").get
     val bucket = cluster.bucket("travel-sample")
-    val collection = bucket.defaultCollection
+    val scope = bucket.scope("inventory")
+    val collection = scope.collection("airline")
 // #end::cluster[]
 
     def simple() {
 // #tag::simple[]
-      val statement = """select * from `travel-sample` limit 10;"""
+      val statement = """select * from `travel-sample`.inventory.airline limit 10;"""
       val result: Try[QueryResult] = cluster.query(statement)
 // #end::simple[]
 
@@ -57,7 +58,7 @@ object Queries {
     def getRows() {
 // #tag::get-rows[]
       cluster
-        .query("""select * from `travel-sample` limit 10;""")
+        .query("""select * from `travel-sample`.inventory.airline limit 10;""")
         .flatMap(_.rowsAs[JsonObject]) match {
         case Success(rows: Seq[JsonObject]) =>
           rows.foreach(row => println(row))
@@ -112,11 +113,11 @@ object Queries {
     def named() {
 // #tag::named[]
       val stmt =
-        """select `travel-sample`.* from `travel-sample` where type=$type and country=$country limit 10;"""
+        """select airline.* from `travel-sample`.inventory.airline where country=$country limit 10;"""
       val result = cluster.query(
         stmt,
         QueryOptions().parameters(
-          QueryParameters.Named(Map("type" -> "airline", "country" -> "United States"))
+          QueryParameters.Named(Map("country" -> "United States"))
         )
       )
 // #end::named[]
@@ -125,7 +126,7 @@ object Queries {
     def requestPlus() {
 // #tag::request-plus[]
       val result = cluster.query(
-        "select `travel-sample`.* from `travel-sample` limit 10;",
+        "select airline.* from `travel-sample`.inventory.airline limit 10;",
         QueryOptions().scanConsistency(QueryScanConsistency.RequestPlus())
       )
 // #end::request-plus[]
@@ -139,7 +140,7 @@ object Queries {
           val ms = MutationState.from(upsertResult)
 
           cluster.query(
-            "select `travel-sample`.* from `travel-sample` limit 10;",
+            "select airline.* from `travel-sample`.inventory.airline limit 10;",
               QueryOptions().scanConsistency(QueryScanConsistency.ConsistentWith(ms))
           )
         })
@@ -168,7 +169,7 @@ object Queries {
 // For this example we'll just use the global default
       import scala.concurrent.ExecutionContext.Implicits.global
 
-      val stmt = """select `travel-sample`.* from `travel-sample` limit 10;"""
+      val stmt = """select airline.* from `travel-sample`.inventory.airline limit 10;"""
       val future: Future[QueryResult] = cluster.async.query(stmt)
 
       future onComplete {
@@ -184,7 +185,7 @@ object Queries {
 
     def reactive() {
 // #tag::reactive[]
-      val stmt = """select `travel-sample`.* from `travel-sample`;"""
+      val stmt = """select airline.* from `travel-sample`.inventory.airline;"""
       val mono: SMono[ReactiveQueryResult] = cluster.reactive.query(stmt)
 
       val rows: SFlux[JsonObject] = mono
