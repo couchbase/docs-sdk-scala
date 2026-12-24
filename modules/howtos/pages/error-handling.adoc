@@ -15,6 +15,87 @@ Couchbase gives you a lot of flexibility, but it is recommended that you equip y
 As covered xref:concurrent-async-apis.adoc[here], the Scala SDK ships with three different APIs, allowing you to structure your application the way you want.
 That guide also covers how errors are actually returned (e.g. via `Try`, `Future`, or `Mono`) and handled, so this document will focus instead on specific errors, along with a broader look at error handling strategies.
 
+[#errors-by-operation]
+== Errors by Operation
+
+Any operation can return a `TimeoutException`.
+The exception is an `UnambiguousTimeoutException` if the SDK is certain that the operation changed no data, and otherwise an `AmbiguousTimeoutException`.
+After you disconnect the cluster, operations return a <<request-cancellations,`RequestCanceledException`>>.
+
+To cover exceptions that you do not match by name, end with a `case Failure(err)`.
+
+The following table lists the other exceptions to expect from common operations:
+
+[cols="2,3"]
+|===
+| Operation | Exceptions
+
+| `get`, `touch`, `getAndTouch`
+| `DocumentNotFoundException`
+
+| `exists`
+| None for a missing document: `exists` on the result is `false`
+
+| `insert`
+| `DocumentExistsException`, `ValueTooLargeException`
+
+| `upsert`
+| `ValueTooLargeException`
+
+| `replace`
+| `DocumentNotFoundException`, `CasMismatchException`, `ValueTooLargeException`
+
+| `remove`
+| `DocumentNotFoundException`, `CasMismatchException`
+
+| `getAndLock`
+| `DocumentNotFoundException`
+
+| `unlock`
+| `DocumentNotFoundException`, `CasMismatchException`, `DocumentNotLockedException`
+
+| `lookupIn`
+| `DocumentNotFoundException`.
+For a missing path, `contentAs` on the result returns `PathNotFoundException`
+
+| `mutateIn`
+| `DocumentNotFoundException`, `CasMismatchException`, `PathNotFoundException`, `PathExistsException`, `PathMismatchException`, `ValueInvalidException`
+
+| `binary.append`, `binary.prepend`
+| `DocumentNotFoundException`, `CasMismatchException`
+
+| `binary.increment`, `binary.decrement` without an initial value
+| `DocumentNotFoundException`
+
+| Any write with a durability level
+| `DurabilityImpossibleException`, `DurabilityAmbiguousException`
+
+| `query`
+| `ParsingFailureException`, `PlanningFailureException`, `IndexNotFoundException`, `AuthenticationFailureException`, `IndexFailureException`.
+A missing keyspace gives `IndexFailureException`.
+Statements that change data: `DocumentExistsException`, `CasMismatchException`, `DmlFailureException`
+
+| `analyticsQuery`
+| `ParsingFailureException`, `CompilationFailureException`, `DatasetNotFoundException`
+
+| `search`
+| `IndexNotFoundException`
+|===
+
+If another client has locked the document, the SDK retries a write or a `getAndLock` until the lock ends or the operation times out.
+The retry reason in the `TimeoutException` is `KV_LOCKED`.
+
+[#errors-opening-resources]
+== Errors When You Open a Bucket or Collection
+
+`Cluster.bucket`, `Bucket.scope`, and `Bucket.collection` return the resource itself, not a `Try`.
+They return at once, and the SDK opens the resource in the background.
+
+If the bucket or collection does not exist, the first operation on it returns a `TimeoutException`.
+The retry reason is `BUCKET_OPEN_IN_PROGRESS` for a bucket, and `COLLECTION_NOT_FOUND` or `COLLECTION_MAP_REFRESH_IN_PROGRESS` for a collection.
+
+To check a bucket when your application starts, call xref:howtos:managing-connections.adoc#waiting-for-bootstrap-completion[`waitUntilReady`] on it, which returns a `Try`.
+
 == Key-Value Errors
 
 The KV Service exposes several common errors that can be encountered - both during development, and to be handled by the production app. Here we will cover some of the most common errors.
@@ -110,14 +191,14 @@ Most key-value operations are idempotent.  For those that aren't, such as a Sub-
 
 == Query and Analytics Errors
 
-A {sqlpp} (formerly N1QL) query either returns results or `QueryError`, like so:
+A {sqlpp} (formerly N1QL) query returns either results or a `Failure` with an exception such as `ParsingFailureException`, like so:
 
 [source,scala]
 ----
 include::devguide:example$scala/ErrorHandling.scala[tag=query,indent=0]
 ----
 
-Analytics works in an identical fashion, raising an `AnalyticsError`.
+Analytics works in an identical fashion, with exceptions such as `CompilationFailureException`.
 
 
 
