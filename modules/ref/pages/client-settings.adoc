@@ -161,7 +161,7 @@ Builder Method: `IoConfig.mutationTokensEnabled(Boolean)`
 +
 Default:  `true`
 +
-System Property: `com.couchbase.env.io.mutationTokensEnabled`
+System Property: `com.couchbase.env.io.enableMutationTokens`
 +
 Mutation tokens allow enhanced durability requirements as well as advanced querying capabilities.
 Set this to `false` if you do not require these features and wish to avoid the very small associated overhead.
