@@ -16,7 +16,15 @@ For the differences between the builds, see xref:project-docs:migrating-to-scala
 
 == Using the UserManager API
 
-The most common uses of the `UserManager` API are creating and listing users:
+The samples use the `travel-sample` bucket, and these imports:
+
+[source,scala]
+----
+include::devguide:example$scala/UserManagementExample.scala[tag=imports,indent=0]
+----
+
+The most common uses of the `UserManager` API are creating and listing users.
+Here, `cluster` is a connection made as a user with the *Admin* role:
 
 .Creating Users
 [source,scala]

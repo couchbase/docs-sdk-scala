@@ -14,11 +14,13 @@
  * limitations under the License.
  */
 
+// tag::imports[]
 import com.couchbase.client.scala.Cluster
 import com.couchbase.client.scala.json.JsonObject
 import com.couchbase.client.scala.manager.user.{Role, User}
 
 import scala.util.{Failure, Success}
+// end::imports[]
 
 object UserManagementExample {
   def createUser(cluster: Cluster): Unit = {
@@ -48,7 +50,7 @@ object UserManagementExample {
     cluster.users.getAllUsers() match {
       case Success(users) =>
         users.foreach { user =>
-          println(s"User's display name is: ${user.displayName}")
+          println(s"User: ${user.username}, display name: ${user.displayName}")
           user.effectiveRoles.foreach { roleAndOrigins =>
             val role = roleAndOrigins.role
             println(s"  User has the role: ${role.name}, on bucket: ${role.bucket.getOrElse("none")}")
