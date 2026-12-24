@@ -262,6 +262,14 @@ val result = collection.mutateIn("some_doc", Array(
 // #end::array-insert[]
 }
 
+def arrayReplaceFunc() {
+// #tag::array-replace[]
+val result = collection.mutateIn("hotel_1368", Array(
+  replace("public_likes[0]", "Mike Rutherford")
+))
+// #end::array-replace[]
+}
+
 def counterInc() {
 // #tag::counter-inc[]
 val result = collection.mutateIn("hotel_1368", Array(
