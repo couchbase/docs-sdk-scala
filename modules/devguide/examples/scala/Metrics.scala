@@ -3,7 +3,7 @@
 import com.couchbase.client.metrics.opentelemetry.OpenTelemetryMeter
 import com.couchbase.client.scala.env.{ClusterEnvironment, LoggingMeterConfig}
 import com.couchbase.client.scala.{Cluster, ClusterOptions}
-import io.opentelemetry.api.metrics.GlobalMeterProvider
+import io.opentelemetry.api.GlobalOpenTelemetry
 
 import scala.concurrent.duration._
 import scala.util.Try
@@ -38,7 +38,7 @@ object Metrics {
   {
     // tag::metrics-otel[]
     val config: Try[ClusterEnvironment] = ClusterEnvironment.builder
-      .meter(OpenTelemetryMeter.wrap(GlobalMeterProvider.get()))
+      .meter(OpenTelemetryMeter.wrap(GlobalOpenTelemetry.get()))
       .build
     // end::metrics-otel[]
   }

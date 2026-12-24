@@ -112,13 +112,13 @@ Save this to a file `config.yaml` and run the collector with:
 
 Include an additional dependency which provides the interoperability code:
 
-[source,sbt]
+[source,sbt,subs="+attributes"]
 ----
-libraryDependencies += "com.couchbase.client" % "tracing-opentelemetry" % "0.3.4"
+libraryDependencies += "com.couchbase.client" % "tracing-opentelemetry" % "{sdk_current_version}"
 
-libraryDependencies += "io.opentelemetry" % "opentelemetry-sdk" % "1.1.0"
-libraryDependencies += "io.opentelemetry" % "opentelemetry-exporter-zipkin" % "1.1.0"
-libraryDependencies += "io.opentelemetry" % "opentelemetry-exporter-otlp" % "1.1.0"
+libraryDependencies += "io.opentelemetry" % "opentelemetry-sdk" % "{opentelemetry_version}"
+libraryDependencies += "io.opentelemetry" % "opentelemetry-exporter-zipkin" % "{opentelemetry_version}"
+libraryDependencies += "io.opentelemetry" % "opentelemetry-exporter-otlp" % "{opentelemetry_version}"
 libraryDependencies += "io.grpc" % "grpc-netty" % "1.35.0"
 ----
 
@@ -184,9 +184,9 @@ Note that we still recommend migrating eventually since OpenTracing has been sun
 
 You need to include the `tracing-opentracing` module:
 
-[source,sbt]
+[source,sbt,subs="+attributes"]
 ----
-libraryDependencies += "com.couchbase.client" % "tracing-opentracing" % "0.3.4"
+libraryDependencies += "com.couchbase.client" % "tracing-opentracing" % "{sdk_current_version}"
 ----
 
 And then wrap the OpenTracing `Tracer`:
