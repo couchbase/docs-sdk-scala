@@ -35,7 +35,7 @@ include::devguide:example$scala/FTS.scala[tag=basic,indent=0]
 
 All simple query types are created in the same manner.
 Some have additional properties, which can be seen in common query type descriptions.
-Couchbase Search Service's xref:{version-server}@server:fts:fts-query-types.adoc[range of query types] enable powerful searching using multiple options, to ensure results are just within the range wanted.
+Couchbase Search Service's xref:{version-server}@server:search:search-request-params.adoc#query-object[range of query types] enable powerful searching using multiple options, to ensure results are just within the range wanted.
 
 [TIP]
 .Search Results Limit
