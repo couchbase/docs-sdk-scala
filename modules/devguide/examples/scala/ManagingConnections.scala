@@ -166,6 +166,19 @@ class ManagingConnections {
     // #end::seed-nodes[]
   }
 
+  def hostnameVerificationOff(): Unit = {
+    // tag::hostname-verification-off[]
+    val env = ClusterEnvironment.builder
+      .securityConfig(
+        SecurityConfig()
+          .enableTls(true)
+          .enableHostnameVerification(false)
+      )
+      .build
+      .get
+    // end::hostname-verification-off[]
+  }
+
   def secure(): Unit = {
     // tag::secure[]
     val env = ClusterEnvironment.builder
@@ -177,6 +190,28 @@ class ManagingConnections {
       .build
       .get
     // end::secure[]
+  }
+
+  def dnsSrv(): Unit = {
+    // #tag::dnssrv[]
+    val cluster = Cluster.connect("couchbases://example.com", "username", "password")
+    // #end::dnssrv[]
+  }
+
+  def dnsSrvOff(): Unit = {
+    // #tag::dnssrv-off[]
+    val env = ClusterEnvironment.builder
+      .ioConfig(IoConfig().enableDnsSrv(false))
+      .build
+      .get
+
+    val cluster = Cluster.connect(
+      "couchbases://example.com",
+      ClusterOptions
+        .create("username", "password")
+        .environment(env)
+    )
+    // #end::dnssrv-off[]
   }
 
   def blockingToAsync(): Unit = {

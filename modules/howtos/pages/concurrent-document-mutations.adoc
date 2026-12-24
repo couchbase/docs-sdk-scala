@@ -28,5 +28,7 @@ include::{version-common}@sdk:shared:partial$cas.adoc[tag=locking]
 include::devguide:example$scala/CAS.scala[tag=locking,indent=0]
 ----
 
-If the item has already been locked, the server will respond with `CasMismatchException` which means that the operation could not be executed temporarily, but may succeed later on.
+If the item is already locked, the SDK retries a _get-and-lock_, or a mutation without the correct CAS, until the lock is released or the operation times out.
+If it times out, the SDK returns a `Failure` containing a `TimeoutException`.
+An _unlock_ with the wrong CAS fails immediately, with a `Failure` containing a `CasMismatchException`.
 

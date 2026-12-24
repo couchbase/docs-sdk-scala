@@ -105,6 +105,10 @@ include::devguide:example$scala/ManagingConnections.scala[tag=wait-until-ready,i
 If not present, then the first Key Value (KV) operation on the bucket will wait for it to be ready.
 Any issues opening that bucket (for instance, if it does not exist), will result in an error being raised from that data operation.
 
+By default, `waitUntilReady` waits for all available services.
+To wait for the services your application uses, pass them in https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/diagnostics/WaitUntilReadyOptions.html[`WaitUntilReadyOptions`], for example `WaitUntilReadyOptions().serviceTypes(Set(ServiceType.KV, ServiceType.QUERY))`.
+To wait for `ServiceType.KV`, call `waitUntilReady` on the `Bucket`.
+
 Other timeout issues may occur when using the SDK located geographically separately from the Couchbase Server cluster -- 
 this is xref:project-docs:compatibility.adoc#network-requirements[not recommended in production deployments], but often occurs during development.
 See the <<working-in-the-cloud,Cloud section>> below for some suggestions of settings adjustments.
@@ -160,10 +164,12 @@ This default `ClusterEnvironment` is managed completely by the Scala SDK, and is
 === Connection Lifecycle
 
 Most of the high-level classes in the Scala SDK are designed to be safe for concurrent use by multiple threads.
-You will get the best performance if you share and reuse instances of `ClusterEnvironment`, `Cluster`, `Bucket`, `Scope`, and `Collection`, all of which are thread-safe.
+You will get the best performance if you share and reuse instances of `ClusterEnvironment` and `Cluster`, which are thread-safe.
 
 We recommend creating a single `Cluster` instance when your application starts up, and sharing this instance throughout your application.
-If you know at startup time which buckets, scopes, and collections your application will use, we recommend obtaining them from the `Cluster` at startup time and sharing those instances throughout your application as well.
+You do not need to cache `Bucket`, `Scope`, or `Collection` objects, because the SDK caches them.
+These objects are also thread-safe.
+If you know which buckets your application uses, call `bucket()` for each one at startup, so that the SDK starts connecting to them before the first request.
 
 Before your application stops, gracefully shut down the client by calling the `disconnect()` method of each `Cluster` you created.
 If you created any `ClusterEnvironment` instances, call their `shutdown()` method after disconnecting the associated clusters.
@@ -288,6 +294,32 @@ ClusterEnvironment env = ClusterEnvironment.builder()
 ----
 
 
+[#hostname-validation]
+=== Hostname Validation
+
+When you connect with TLS, the SDK checks that the address it connects to matches an address in the server's certificate.
+If the address does not match, the SDK refuses to connect.
+
+During development, use `127.0.0.1` in the connection string instead of `localhost` when you connect to a local single-node cluster.
+
+If you must turn off this check, set xref:ref:client-settings.adoc#security.enableHostnameVerification[`enableHostnameVerification`] to `false` in the `SecurityConfig`:
+
+[source,scala]
+----
+include::devguide:example$scala/ManagingConnections.scala[tag=hostname-verification-off,indent=0]
+----
+
+Then use this custom `ClusterEnvironment` when you open the connection to the cluster.
+See <<cluster-environment>> for an example of creating a `Cluster` with a custom environment.
+
+[WARNING]
+====
+With hostname validation off, the SDK accepts a trusted certificate that was issued for a different host, so it does not detect some attacks.
+Turn it off only if you understand the risk.
+It's almost always better to fix the cause, such as the address in the connection string or the names in the certificate.
+====
+
+
 == Alternate Addresses and Custom Ports
 
 If your Couchbase Server cluster is running in a containerized, port mapped, or otherwise NAT'd environment like Docker or Kubernetes, a client running outside that environment may need additional information in order to connect the cluster.
@@ -322,16 +354,9 @@ include::{version-common}@sdk:shared:partial$dnssrv-pars.adoc[tag=dnssrv-rev]
 DNS SRV bootstrapping is enabled by default in the {name-sdk}.
 In order to make the SDK use the SRV records, you need to pass in the hostname from your records (here `example.com`):
 
-////
 [source,scala]
 ----
 include::devguide:example$scala/ManagingConnections.scala[tag=dnssrv,indent=0]
-----
-////
-
-[source,scala]
-----
-ClusterEnvironment env = ClusterEnvironment.builder().ioConfig(IoConfig.enableDnsSrv(true)).build();
 ----
 
 If the DNS SRV records could not be loaded properly you'll get the exception logged and the given host name will be used as a A record lookup.
@@ -349,6 +374,14 @@ Also, if you pass in more than one node, DNS SRV bootstrap will not be initiated
 ----
 INFO: DNS SRV enabled, but less or more than one seed node given.
 Proceeding with normal bootstrap.
+----
+
+If you do not use DNS SRV records, you can turn off the lookup.
+This also stops the SDK logging a message when it finds no records:
+
+[source,scala]
+----
+include::devguide:example$scala/ManagingConnections.scala[tag=dnssrv-off,indent=0]
 ----
 
 
