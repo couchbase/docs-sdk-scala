@@ -102,6 +102,19 @@ When TLS is enabled, the client will by default use an optimized native TLS prov
 If for some reason you need to disable the native provider and use the JDK's portable provider instead, set this to `false`.
 If `enableTls` is  `false` then `enableNativeTls` has no effect.
 
+[[security.enableHostnameVerification]]
+Name: *Hostname Verification*::
+Builder Method: `SecurityConfig.enableHostnameVerification(Boolean)`
++
+Default:  `true`
++
+System Property: `com.couchbase.env.security.enableHostnameVerification`
++
+When TLS is enabled, the client checks that the address it connects to matches an address in the server's certificate.
+Set this to `false` to turn off the check.
+Do this only if you understand the risk.
+See xref:howtos:managing-connections.adoc#hostname-validation[Hostname Validation] for the risk and an example.
+
 // TODO need SCBC-189
 //Name: *TLS Certificate Location*::
 //Builder Method: `SecurityConfig.trustCertificate(Path)`
