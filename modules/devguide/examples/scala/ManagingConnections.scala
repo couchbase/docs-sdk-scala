@@ -192,6 +192,29 @@ class ManagingConnections {
     // end::secure[]
   }
 
+  def secureFromString(): Unit = {
+    val caPem = "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
+
+    // tag::secure-string[]
+    import com.couchbase.client.core.env.{SecurityConfig => CoreSecurityConfig}
+    import scala.jdk.CollectionConverters._
+
+    val caCertificates = CoreSecurityConfig
+      .decodeCertificates(java.util.List.of(caPem))
+      .asScala
+      .toSeq
+
+    val env = ClusterEnvironment.builder
+      .securityConfig(
+        SecurityConfig()
+          .enableTls(true)
+          .trustCertificates(caCertificates)
+      )
+      .build
+      .get
+    // end::secure-string[]
+  }
+
   def dnsSrv(): Unit = {
     // #tag::dnssrv[]
     val cluster = Cluster.connect("couchbases://example.com", "username", "password")

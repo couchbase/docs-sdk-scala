@@ -258,6 +258,14 @@ The next step is to enable encryption and pass it the path to the certificate fi
 include::devguide:example$scala/ManagingConnections.scala[tag=secure,indent=0]
 ----
 
+If you have the CA certificate as a string instead of a file, decode it and pass the result to `trustCertificates`.
+In this sample, `caPem` is a string that holds the certificate text, including the `BEGIN CERTIFICATE` and `END CERTIFICATE` lines.
+
+[source,scala]
+----
+include::devguide:example$scala/ManagingConnections.scala[tag=secure-string,indent=0]
+----
+
 Then use this custom `ClusterEnvironment` when opening the connection to the cluster.
 See <<cluster-environment>> for an example of creating a `Cluster` with a custom environment.
 
