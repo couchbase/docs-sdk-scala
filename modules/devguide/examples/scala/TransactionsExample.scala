@@ -76,6 +76,15 @@ object TransactionsExample {
     // end::config[]
   }
 
+  def configPerTransaction(): Unit = {
+    // tag::config-per-transaction[]
+    cluster.transactions.run((ctx: TransactionAttemptContext) => {
+      // Your transaction logic
+      Success()
+    }, TransactionOptions().durabilityLevel(DurabilityLevel.PERSIST_TO_MAJORITY)).get
+    // end::config-per-transaction[]
+  }
+
   def createSimple(): Unit = {
     val doc1Content = JsonObject.create
     val doc2Content = JsonObject.create
