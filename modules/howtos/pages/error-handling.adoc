@@ -123,6 +123,31 @@ Analytics works in an identical fashion, raising an `AnalyticsError`.
 
 
 
+[#request-cancellations]
+== Request Cancellations
+
+A `RequestCanceledException` with the reason `NO_MORE_RETRIES` means that the SDK stopped trying the request, because the `RetryStrategy` did not allow another attempt.
+The `RetryReason` in parentheses is the problem that stopped the request.
+This example is shortened:
+
+[source]
+----
+com.couchbase.client.core.error.RequestCanceledException: UpsertRequest, Reason: NO_MORE_RETRIES (CHANNEL_CLOSED_WHILE_IN_FLIGHT) {"cancelled":true, ... "idempotent":false, ... "lastDispatchedTo":"10.0.0.1:11210","reason":"NO_MORE_RETRIES (CHANNEL_CLOSED_WHILE_IN_FLIGHT)", ... "retried":0, ... "timeoutMs":2500, ... }
+----
+
+What to do depends on the `RetryReason`:
+
+* `CHANNEL_CLOSED_WHILE_IN_FLIGHT`: The connection closed before the whole response arrived.
+With the default `BestEffortRetryStrategy`, this is the reason you see, usually for a request that the SDK does not treat as idempotent, such as an `upsert` or a query.
+** The server might have carried out the operation, so check the result before you repeat it.
+** To find out why the connection closed, check the SDK logs, the network, and the node in `lastDispatchedTo`.
+** If a query only reads data, set `readonly(true)` in its `QueryOptions`.
+The SDK can then retry the query if the connection closes before the response starts.
+* Any other reason: A custom or fail-fast `RetryStrategy` chose not to retry the request.
+Look up the reason in the xref:java-sdk:howtos:error-handling.adoc#retryreasons[RetryReasons table] in the Java SDK documentation, then fix that problem, or change the strategy to retry the request.
+
+In your code, `reason().identifier()` on the exception returns `NO_MORE_RETRIES`, and `reason().innerReason()` returns the `RetryReason`.
+
 == Cloud Native Gateway
 
 If you connect to the Kubernetes or OpenShift over our xref:howtos:managing-connections.adoc#cloud-native-gateway[CloudNative Gateway], using the new `couchbase2://` endpoints, there are a few changes in the error messages returned.
