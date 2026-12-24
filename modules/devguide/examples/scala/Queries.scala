@@ -151,6 +151,17 @@ object Queries {
       // #end::at-plus[]
     }
 
+    def timeout() {
+// #tag::timeout[]
+      import scala.concurrent.duration._
+
+      val result = cluster.query(
+        "select count(*) from `travel-sample`.inventory.airline where country = 'France'",
+        QueryOptions().timeout(10.seconds)
+      )
+// #end::timeout[]
+    }
+
     def async() {
 // #tag::async[]
 // When we work with Scala Futures an ExecutionContext must be provided.
