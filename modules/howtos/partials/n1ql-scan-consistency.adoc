@@ -17,5 +17,5 @@ Here's how to specify the `RequestPlus` scan consistency level:
 
 [source,{example-source-lang}]
 ----
-include::{example-source}[tag=request-plus]
+include::{example-source}[tag=request-plus,indent=0]
 ----
