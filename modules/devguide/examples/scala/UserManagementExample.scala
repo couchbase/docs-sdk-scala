@@ -99,12 +99,35 @@ object UserManagementExample {
     // end::use-new-user[]
   }
 
+  def changePassword(): Unit = {
+    println("[change-password]")
+    // tag::change-password[]
+    val newPassword = "cbtestnewpassword"
+
+    val result = for {
+      userCluster <- Cluster.connect("couchbase://localhost", "cbtestuser", "cbtestpassword")
+      _           <- userCluster.users.changePassword(newPassword)
+      _           = userCluster.disconnect()
+      // Connect again with the new password.
+      newCluster  <- Cluster.connect("couchbase://localhost", "cbtestuser", newPassword)
+    } yield newCluster
+
+    result match {
+      case Success(newCluster) =>
+        println("Changed the password")
+        newCluster.disconnect()
+      case Failure(err) => println(s"Failed to change the password: $err")
+    }
+    // end::change-password[]
+  }
+
   def main(args: Array[String]): Unit = {
     val cluster = Cluster.connect("couchbase://localhost", "Administrator", "password").get
 
     createUser(cluster)
     listUsers(cluster)
     useNewUser()
+    changePassword()
 
     cluster.users.dropUser("cbtestuser").get
     cluster.disconnect()
