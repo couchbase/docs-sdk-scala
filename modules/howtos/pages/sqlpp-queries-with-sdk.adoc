@@ -50,6 +50,9 @@ The Scala SDK returns `Try` rather than throwing exceptions, to allow you to han
 include::devguide:example$scala/Queries.scala[tag=simple-results,indent=0]
 ----
 
+If a query fails, the `Failure` contains an exception, such as `ParsingFailureException` or `PlanningFailureException`.
+For what each error means, see xref:ref:error-codes.adoc[].
+
 The returned `QueryResult` contains an `rowsAs[T]` method, allowing the results to be converted into something useful.  The above
 example demonstrates returning the results as `JsonObject`, the JSON library built-in to the Scala SDK.
 
