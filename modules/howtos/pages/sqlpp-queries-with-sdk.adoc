@@ -104,6 +104,19 @@ If the query is marked as readonly with `QueryOptions().readonly(true)`, this is
 For any other query it can be an `AmbiguousTimeoutException`, which means the statement might have changed data.
 Check the data before you run the statement again.
 
+== Read from Replica
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=intro]
+
+[source,scala]
+----
+include::devguide:example$scala/Queries.scala[tag=use-replica,indent=0]
+----
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=details]
+
+If the cluster runs a version earlier than Couchbase Server 7.6, the SDK returns a `Failure` that contains a `FeatureNotAvailableException`.
+
 == Returning Results as Case Classes
 The Scala SDK supports returning {sqlpp} results directly as Scala case classes.
 
