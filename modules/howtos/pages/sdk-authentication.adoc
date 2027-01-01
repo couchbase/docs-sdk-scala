@@ -46,4 +46,19 @@ include::devguide:example$scala/Auth.scala[tag=auth,indent=0]
 ----
 
 
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-auth]
+
+[source,scala]
+----
+include::devguide:example$scala/Auth.scala[tag=jwt-connect,indent=0]
+----
+
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-refresh]
+
+[source,scala]
+----
+include::devguide:example$scala/Auth.scala[tag=jwt-refresh,indent=0]
+----
+
+
 include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=ldap]
