@@ -11,7 +11,7 @@
 include::{version-common}@sdk:shared:partial$relnotes.adoc[tag=intro]
 
 
-=== Installation
+== Installation
 
 * The Scala SDK is tested against LTS versions of OpenJDK -- 
 see the xref:project-docs:compatibility.adoc#jdk-compat[compatibility docs].
