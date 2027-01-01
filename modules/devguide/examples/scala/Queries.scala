@@ -163,6 +163,15 @@ object Queries {
 // #end::timeout[]
     }
 
+    def useReplica() {
+// #tag::use-replica[]
+      val result = cluster.query(
+        "select * from `travel-sample`.inventory.airline where country = 'France'",
+        QueryOptions().useReplica(true)
+      )
+// #end::use-replica[]
+    }
+
     def async() {
 // #tag::async[]
 // When we work with Scala Futures an ExecutionContext must be provided.
